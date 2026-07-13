@@ -27,12 +27,12 @@
   --surface-3: oklch(0.948 0.016 55);
   --ink:       oklch(0.26 0.016 55);
   --ink-2:     oklch(0.44 0.014 55);
-  --ink-3:     oklch(0.58 0.012 55);
+  --ink-3:     oklch(0.52 0.012 55);
   --line:      oklch(0.90 0.012 55);
   --line-2:    oklch(0.84 0.015 55);
 
-  --primary:      oklch(0.62 0.14 30);
-  --primary-2:    oklch(0.55 0.15 30);
+  --primary:      oklch(0.54 0.15 30);
+  --primary-2:    oklch(0.47 0.15 30);
   --primary-bg:   oklch(0.95 0.035 30);
   --primary-line: oklch(0.83 0.06 30);
 
@@ -155,6 +155,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad,18px)}
 .grid-2{grid-template-columns:1fr}
 @media(min-width:520px){.grid-2{grid-template-columns:1fr 1fr}}
 .grid-auto{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.grid-auto .opt{flex-wrap:wrap}
 
 .opt{
   text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);
@@ -164,8 +165,8 @@ main{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad,18px)}
 .opt.sel{border-color:var(--primary);background:var(--primary-bg);box-shadow:0 0 0 1px var(--primary)}
 .opt .ico{font-size:22px;line-height:1;flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;color:var(--primary)}
 .opt .ico svg{width:22px;height:22px}
-.opt .ttl{font-weight:600}
-.opt .sub{font-size:13px;color:var(--ink-3);margin-top:2px}
+.opt .ttl{font-weight:600;display:block}
+.opt .sub{font-size:13px;color:var(--ink-3);margin-top:2px;display:block}
 .opt .tick{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-2);flex:none;display:grid;place-items:center;transition:.15s}
 .opt.sel .tick{background:var(--primary);border-color:var(--primary)}
 .opt .tick svg{width:13px;height:13px;color:#fff;opacity:0;transition:.15s}
@@ -176,10 +177,12 @@ main{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad,18px)}
 .chips{display:flex;flex-wrap:wrap;gap:9px}
 .chip{
   background:var(--surface);border:1.5px solid var(--line-2);border-radius:999px;
-  padding:9px 15px;font-size:14px;font-weight:500;color:var(--ink-2);transition:.14s;
+  padding:11px 16px;font-size:14px;font-weight:500;color:var(--ink-2);transition:.14s;
 }
 .chip:hover{border-color:var(--primary-line);color:var(--ink)}
 .chip.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.chip-x{background:oklch(1 0 0/.25);border:none;color:inherit;border-radius:50%;width:22px;height:22px;padding:0;line-height:1;font-size:14px;display:grid;place-items:center;cursor:pointer;flex:none}
+.chip-x:hover{background:oklch(1 0 0/.4)}
 
 label.field{display:block;margin-bottom:16px}
 label.field > span{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
@@ -195,7 +198,7 @@ textarea{resize:vertical;min-height:84px}
 
 /* segmented yes/no */
 .seg{display:inline-flex;border:1.5px solid var(--line-2);border-radius:9px;overflow:hidden;background:var(--surface)}
-.seg button{border:none;background:none;padding:8px 16px;font-size:13.5px;font-weight:500;color:var(--ink-2);transition:.14s}
+.seg button{border:none;background:none;padding:11px 16px;font-size:13.5px;font-weight:500;color:var(--ink-2);transition:.14s}
 .seg button.sel{background:var(--primary);color:#fff}
 .qa{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line)}
 .qa:last-child{border-bottom:none}
@@ -292,7 +295,7 @@ textarea{resize:vertical;min-height:84px}
 .task .time svg{width:12px;height:12px}
 .task .why2{font-size:13px;color:var(--ink-3);margin-top:8px;line-height:1.45}
 .task .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.task .acts button{font-size:12px;font-weight:500;border-radius:7px;padding:6px 11px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);transition:.14s}
+.task .acts button{font-size:12px;font-weight:500;border-radius:7px;padding:9px 14px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);transition:.14s}
 .task .acts button:hover{border-color:var(--ink-3);color:var(--ink)}
 .task .acts .mark{border-color:var(--primary);color:var(--primary);background:var(--primary-bg)}
 .task.done .acts .mark{background:var(--primary);color:#fff;border-color:var(--primary)}
@@ -304,7 +307,7 @@ textarea{resize:vertical;min-height:84px}
 
 /* after preview */
 .after-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
-.after-tab{font-size:13px;font-weight:500;border:1.5px solid var(--line-2);background:var(--surface);border-radius:999px;padding:8px 14px;color:var(--ink-2);transition:.14s}
+.after-tab{font-size:13px;font-weight:500;border:1.5px solid var(--line-2);background:var(--surface);border-radius:999px;padding:11px 16px;color:var(--ink-2);transition:.14s}
 .after-tab.sel{background:var(--ink);border-color:var(--ink);color:#fff}
 .after-stage{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
 /* illustrated "after" cabinet */
@@ -565,7 +568,7 @@ textarea{resize:vertical;min-height:84px}
   <div class="grid" id="rev-features" style="margin-top:12px"></div>
 
   <span class="eyebrow" style="display:block;margin-top:30px">Detected item categories</span>
-  <p class="small muted" style="margin:8px 0 0">Tap to remove anything that isn&rsquo;t in your space, or add what we missed.</p>
+  <p class="small muted" style="margin:8px 0 0">Remove anything that isn&rsquo;t in your space with the &times;, or add what we missed.</p>
   <div class="chips" id="rev-cats" style="margin-top:14px"></div>
   <div style="display:flex;gap:9px;margin-top:14px">
     <input type="text" id="add-cat" placeholder="Add a missing category&hellip;">
@@ -621,7 +624,7 @@ textarea{resize:vertical;min-height:84px}
     <p class="small muted" style="margin-top:6px">Work top to bottom. Mark steps complete as you go.</p></div>
   <div class="progwrap">
     <div class="lab"><span id="prog-text">Step 0 of 9 complete</span><span id="prog-pct" class="muted">0%</span></div>
-    <div class="progbar"><i id="prog-bar"></i></div>
+    <div class="progbar" role="progressbar" aria-label="Plan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progbar-track"><i id="prog-bar"></i></div>
   </div>
   <div class="steps" id="res-steps"></div>
 
@@ -663,7 +666,7 @@ textarea{resize:vertical;min-height:84px}
         <button class="btn btn-ghost btn-sm" onclick="toast('Shopping list saved')">Save shopping list</button>
         <button class="btn btn-ghost btn-sm" onclick="toast('List sent')">Send list</button>
         <button class="btn btn-ghost btn-sm" onclick="uncheckAllUpgrades()">Remove all upgrades</button>
-        <button class="btn btn-ghost btn-sm" onclick="setUpgrades(false);toast('Switched to the $0 plan')">Use $0 plan instead</button>
+        <button class="btn btn-ghost btn-sm" onclick="setUpgrades(false);toast('Upgrade section hidden — the $0 plan above still works')">Hide upgrade section</button>
       </div>
     </div>
   </div>
@@ -859,8 +862,12 @@ function openSettings(){
   document.getElementById('ai-model-select').value = AI.model;
   document.getElementById('ai-clear-btn').style.display = AI.key ? '' : 'none';
   document.getElementById('settings-modal').classList.remove('hide');
+  setTimeout(()=>document.getElementById('ai-key-input').focus(),50);
 }
 function closeSettings(){ document.getElementById('settings-modal').classList.add('hide'); }
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !document.getElementById('settings-modal').classList.contains('hide')) closeSettings();
+});
 function saveSettings(){
   AI.key = document.getElementById('ai-key-input').value.trim();
   AI.model = document.getElementById('ai-model-select').value;
@@ -1261,7 +1268,7 @@ function renderCaptureDetail(id){
       <div id="photo-previews" style="display:none;margin-top:14px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
           <span class="small" style="font-weight:600"><span id="photo-count">0</span> photos selected</span>
-          <button class="btn btn-ghost btn-sm" style="padding:6px 12px;font-size:12px" onclick="document.getElementById('photo-input').click()">Add more</button>
+          <button class="btn btn-ghost btn-sm" style="padding:9px 14px;font-size:12px" onclick="document.getElementById('photo-input').click()">Add more</button>
         </div>
         <div id="photo-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px"></div>
       </div>
@@ -1360,7 +1367,7 @@ function handleVideoFile(fileList){
   const info=document.createElement('div');
   info.className='small';
   info.style.cssText='margin-top:8px;display:flex;justify-content:space-between;align-items:center';
-  info.innerHTML=`<span style="font-weight:600;color:var(--ink)">${file.name}</span><button class="btn btn-ghost btn-sm" style="padding:6px 12px;font-size:12px" onclick="document.getElementById('video-input').click()">Replace</button>`;
+  info.innerHTML=`<span style="font-weight:600;color:var(--ink)">${file.name}</span><button class="btn btn-ghost btn-sm" style="padding:9px 14px;font-size:12px" onclick="document.getElementById('video-input').click()">Replace</button>`;
   wrap.appendChild(vid);wrap.appendChild(info);
 }
 
@@ -1455,6 +1462,7 @@ function runLoading(){
   }
 
   let i=0;
+  const fast = state.capture==='demo';
   const tick=()=>{
     if(i>0) document.getElementById('ls-'+(i-1)).classList.replace('doing','done');
     if(i>=LOAD_LABELS.length){ finishLoading(aiPromise); return; }
@@ -1463,9 +1471,9 @@ function runLoading(){
       document.querySelectorAll('.frame').forEach((fr,k)=>setTimeout(()=>fr.classList.add('in'),k*150));
     }
     i++;
-    setTimeout(tick, i===2?780:430);
+    setTimeout(tick, fast?120:(i===2?780:430));
   };
-  setTimeout(tick,400);
+  setTimeout(tick, fast?120:400);
 }
 function finishLoading(aiPromise){
   const last=document.getElementById('ls-'+(LOAD_LABELS.length-1));
@@ -1499,9 +1507,9 @@ function buildReview(){
         <span><span class="ft">${f.ttl}</span><span class="fd">${f.sub}</span></span>
       </div>
       <div style="display:flex;gap:6px;margin-left:auto">
-        <button class="btn btn-sm btn-ghost" data-act="ok" onclick="markFeat(${i},'ok',this)" style="padding:6px 12px;font-size:12px">Correct</button>
-        <button class="btn btn-sm btn-ghost" onclick="toast('Edit is mocked in this prototype')" style="padding:6px 12px;font-size:12px">Edit</button>
-        <button class="btn btn-sm btn-ghost" onclick="removeFeat(${i})" style="padding:6px 12px;font-size:12px">Remove</button>
+        <button class="btn btn-sm btn-ghost" data-act="ok" onclick="markFeat(${i},'ok',this)" style="padding:9px 14px;font-size:12px">Correct</button>
+        <button class="btn btn-sm btn-ghost" onclick="toast('Edit is mocked in this prototype')" style="padding:9px 14px;font-size:12px">Edit</button>
+        <button class="btn btn-sm btn-ghost" onclick="removeFeat(${i})" style="padding:9px 14px;font-size:12px">Remove</button>
       </div>`;
     fwrap.appendChild(card);
   });
@@ -1520,9 +1528,13 @@ function removeFeat(i){
 function renderRevCats(){
   const cw=document.getElementById('rev-cats'); cw.innerHTML='';
   state.cats.forEach((c,i)=>{
-    const chip=document.createElement('button'); chip.className='chip sel';
-    chip.innerHTML=escapeHtml(c)+' &times;';
-    chip.onclick=()=>{ state.cats.splice(i,1); renderRevCats(); };
+    const chip=document.createElement('span'); chip.className='chip sel';
+    chip.style.cssText='display:inline-flex;align-items:center;gap:7px';
+    const x=document.createElement('button');
+    x.className='chip-x'; x.setAttribute('aria-label','Remove '+c);
+    x.innerHTML='&times;';
+    x.onclick=()=>{ state.cats.splice(i,1); renderRevCats(); };
+    chip.append(document.createTextNode(c), x);
     cw.appendChild(chip);
   });
 }
@@ -1547,7 +1559,7 @@ function buildResults(){
   // kpis
   const kpis=[
     ['Space type', A?A.spaceType:'Pantry'],['Categories',state.cats.length+' found'],
-    ['Time', A?A.time:'45–90 min'],['Cost', A?A.cost:'$0 / $45–85']
+    ['Time', A?A.time:'45–90 min'],['Cost · own / upgraded', A?A.cost:'$0 / $45–85']
   ];
   document.getElementById('res-kpis').innerHTML=kpis.map(([k,v])=>`<div class="kpi"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`).join('');
   document.getElementById('res-cat-tags').innerHTML=state.cats.map(c=>`<span class="tag">${escapeHtml(c)}</span>`).join('');
@@ -1668,6 +1680,7 @@ function updateProgress(){
   document.getElementById('prog-text').textContent=`Step ${done} of ${n} complete`;
   document.getElementById('prog-pct').textContent=pct+'%';
   document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('progbar-track').setAttribute('aria-valuenow',pct);
 }
 const AFTER_PALETTE=['oklch(0.72 0.12 35)','oklch(0.74 0.11 70)','oklch(0.64 0.08 150)','oklch(0.62 0.09 235)','oklch(0.66 0.10 300)','oklch(0.68 0.11 110)'];
 function activeMap(){ return (state.ai && state.ai.map && state.ai.map.length) ? state.ai.map : MAP; }
