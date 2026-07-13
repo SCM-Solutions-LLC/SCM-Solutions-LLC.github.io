@@ -339,7 +339,9 @@ textarea{resize:vertical;min-height:84px}
 .pantry-vis .row .lbl{position:absolute}
 
 /* upgrade products */
-.prod{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:start;border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;background:var(--surface);margin-bottom:10px}
+.prod{display:grid;grid-template-columns:auto auto 1fr auto;gap:13px;align-items:start;border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;background:var(--surface);margin-bottom:10px;transition:opacity .15s}
+.prod.excluded{opacity:.5}
+.prod > input[type=checkbox]{width:19px;height:19px;margin-top:2px;accent-color:var(--primary);flex:none}
 .prod .pic{width:46px;height:46px;border-radius:10px;background:var(--clay-bg);display:grid;place-items:center;flex:none;color:var(--clay)}
 .prod .pic svg{width:22px;height:22px}
 .prod h4{margin:0 0 4px;font-size:15px;font-weight:600}
@@ -660,7 +662,7 @@ textarea{resize:vertical;min-height:84px}
       <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px">
         <button class="btn btn-ghost btn-sm" onclick="toast('Shopping list saved')">Save shopping list</button>
         <button class="btn btn-ghost btn-sm" onclick="toast('List sent')">Send list</button>
-        <button class="btn btn-ghost btn-sm" onclick="setUpgrades(false);toast('Upgrades removed — showing $0 plan')">Remove all upgrades</button>
+        <button class="btn btn-ghost btn-sm" onclick="uncheckAllUpgrades()">Remove all upgrades</button>
         <button class="btn btn-ghost btn-sm" onclick="setUpgrades(false);toast('Switched to the $0 plan')">Use $0 plan instead</button>
       </div>
     </div>
@@ -1155,7 +1157,13 @@ function goNext(){
   const cfg=FLOW_SCREENS[current];
   if(!cfg)return;
   if(current==='prefs'){ go('loading'); runLoading(); return; }
+  if(current==='review'){ syncCategoriesToResults(); }
   go(cfg.next);
+}
+function syncCategoriesToResults(){
+  document.getElementById('res-cat-tags').innerHTML=state.cats.map(c=>`<span class="tag">${escapeHtml(c)}</span>`).join('');
+  const catKpi=document.querySelector('#res-kpis .kpi:nth-child(2) .v');
+  if(catKpi) catKpi.textContent=state.cats.length+' found';
 }
 function goBack(){
   const cfg=FLOW_SCREENS[current];
@@ -1174,7 +1182,7 @@ function restart(){
   state.prefs=new Set(); state.upgrades=false;
   state.cats=[]; state.features=[];
   state.uploadedFiles=[]; state.uploadedVideo=null;
-  state.ai=null; state.aiError=null;
+  state.ai=null; state.aiError=null; state.afterMode='Use existing containers';
   document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
   document.getElementById('goal-block').classList.add('hide');
   document.getElementById('capture-detail').classList.add('hide');
@@ -1304,7 +1312,10 @@ function handleDrop(e){
 function handleFiles(fileList){
   const newFiles=[...fileList].filter(f=>f.type.startsWith('image/'));
   if(!newFiles.length) return;
-  state.uploadedFiles=state.uploadedFiles.concat(newFiles);
+  const room=5-state.uploadedFiles.length;
+  if(room<=0){ toast('5 photos is plenty — remove one to add another'); return; }
+  if(newFiles.length>room) toast('Using the first '+room+' — 5 photos is plenty');
+  state.uploadedFiles=state.uploadedFiles.concat(newFiles.slice(0,room));
   renderPhotoPreviews();
 }
 
@@ -1510,7 +1521,7 @@ function renderRevCats(){
   const cw=document.getElementById('rev-cats'); cw.innerHTML='';
   state.cats.forEach((c,i)=>{
     const chip=document.createElement('button'); chip.className='chip sel';
-    chip.innerHTML=c+' &times;';
+    chip.innerHTML=escapeHtml(c)+' &times;';
     chip.onclick=()=>{ state.cats.splice(i,1); renderRevCats(); };
     cw.appendChild(chip);
   });
@@ -1538,25 +1549,25 @@ function buildResults(){
     ['Space type', A?A.spaceType:'Pantry'],['Categories',state.cats.length+' found'],
     ['Time', A?A.time:'45–90 min'],['Cost', A?A.cost:'$0 / $45–85']
   ];
-  document.getElementById('res-kpis').innerHTML=kpis.map(([k,v])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-  document.getElementById('res-cat-tags').innerHTML=state.cats.map(c=>`<span class="tag">${c}</span>`).join('');
+  document.getElementById('res-kpis').innerHTML=kpis.map(([k,v])=>`<div class="kpi"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`).join('');
+  document.getElementById('res-cat-tags').innerHTML=state.cats.map(c=>`<span class="tag">${escapeHtml(c)}</span>`).join('');
   const problems = (A&&A.problems.length)?A.problems:[
     'Similar items are spread across multiple shelves','Frequently used snacks are too high',
     'Canned goods are hard to see','Loose packets are creating clutter',
     'Bulk items are taking up prime shelf space','Heavy items should be moved lower'];
-  document.getElementById('res-problems').innerHTML=problems.map(p=>`<li>${p}</li>`).join('');
+  document.getElementById('res-problems').innerHTML=problems.map(p=>`<li>${escapeHtml(p)}</li>`).join('');
   const opps = (A&&A.opportunities.length)?A.opportunities:[
     'Existing baskets are underused','Unused vertical space above the cans',
     'Right-side open shelf space is free','Lower shelf can safely hold heavy items'];
-  document.getElementById('res-opps').innerHTML=opps.map(p=>`<li>${p}</li>`).join('');
+  document.getElementById('res-opps').innerHTML=opps.map(p=>`<li>${escapeHtml(p)}</li>`).join('');
 
   // map
   const mapData = (A&&A.map.length)?A.map:MAP;
   document.getElementById('res-map').innerHTML=mapData.map(m=>`
     <div class="shelf ${m.eye?'eye':''}">
-      <div class="label"><span class="lv">${m.lv}</span><span class="ic">${m.ic}</span></div>
-      <div class="body"><div class="zone">${m.zone}</div>
-        <div class="why">${ICON.why}<span>${m.why}</span></div></div>
+      <div class="label"><span class="lv">${escapeHtml(m.lv)}</span><span class="ic">${m.ic}</span></div>
+      <div class="body"><div class="zone">${escapeHtml(m.zone)}</div>
+        <div class="why">${ICON.why}<span>${escapeHtml(m.why)}</span></div></div>
     </div>`).join('');
 
   // existing first
@@ -1564,7 +1575,7 @@ function buildResults(){
     'We noticed you already have two baskets, one deep bin, open shelf space on the right side, and unused vertical space above the cans. Put these to work before buying anything.';
   const existingData = (A&&A.existing.length)?A.existing:EXISTING;
   document.getElementById('res-existing').innerHTML=existingData.map(e=>`
-    <div class="feat"><span class="fi">${e.ico}</span><span><span class="ft">${e.ft}</span><span class="fd">${e.fd}</span></span></div>`).join('');
+    <div class="feat"><span class="fi">${e.ico}</span><span><span class="ft">${escapeHtml(e.ft)}</span><span class="fd">${escapeHtml(e.fd)}</span></span></div>`).join('');
   document.getElementById('res-dontbuy').textContent = (A&&A.dontBuy) ? A.dontBuy :
     'No new bins, racks, or organizers yet. Your two baskets and deep bin already cover snacks, breakfast, and overflow. Measure first if you decide to upgrade later.';
 
@@ -1581,15 +1592,41 @@ function buildResults(){
   renderAfter(state.afterMode);
 
   // upgrades
-  document.getElementById('res-upgrades').innerHTML=UPGRADES.map(u=>`
-    <div class="prod"><span class="pic">${u.pic}</span>
+  if(!state.upgradeChecked || state.upgradeChecked.length!==UPGRADES.length){
+    state.upgradeChecked=UPGRADES.map(()=>true);
+  }
+  renderUpgrades();
+  setUpgrades(state.upgrades);
+}
+function renderUpgrades(){
+  document.getElementById('res-upgrades').innerHTML=UPGRADES.map((u,i)=>`
+    <div class="prod${state.upgradeChecked[i]?'':' excluded'}">
+      <input type="checkbox" ${state.upgradeChecked[i]?'checked':''} onchange="toggleUpgrade(${i})" aria-label="Include ${escapeHtml(u.h)} in shopping list">
+      <span class="pic">${u.pic}</span>
       <div><h4>${u.h}</h4><div class="pwhy">${u.why}</div>
         <div class="pmeta"><span>${SVG.mapPin} ${u.where}</span><span>${u.dim?SVG.ruler+' Measure first':SVG.check.replace('stroke-width="3"','stroke-width="2" width="12" height="12"')+' No dimensions needed'}</span></div>
       </div>
       <span class="cost">${u.cost}</span>
     </div>`).join('');
-  document.getElementById('res-shopping').innerHTML=SHOPPING.map(([n,c])=>`<li><span>${n}</span><span class="qcost">${c}</span></li>`).join('');
-  setUpgrades(state.upgrades);
+  renderShopping();
+}
+function toggleUpgrade(i){
+  state.upgradeChecked[i]=!state.upgradeChecked[i];
+  document.querySelectorAll('#res-upgrades .prod')[i].classList.toggle('excluded',!state.upgradeChecked[i]);
+  renderShopping();
+}
+function uncheckAllUpgrades(){
+  state.upgradeChecked=UPGRADES.map(()=>false);
+  renderUpgrades();
+  toast('All upgrades removed — you\'re on the $0 plan');
+}
+function renderShopping(){
+  const picked=UPGRADES.filter((u,i)=>state.upgradeChecked[i]);
+  const list=document.getElementById('res-shopping');
+  list.innerHTML=picked.length?picked.map(u=>`<li><span>${u.h}</span><span class="qcost">${u.cost}</span></li>`).join(''):
+    '<li><span class="muted">No items selected — you\'re on the $0 plan.</span></li>';
+  const total=picked.reduce((sum,u)=>sum+(parseInt(u.cost.replace(/\D/g,''),10)||0),0);
+  document.getElementById('res-shop-total').textContent=total?('$'+total):'$0';
 }
 function renderSteps(list){
   const wrap=document.getElementById('res-steps'); wrap.innerHTML='';
@@ -1600,9 +1637,9 @@ function renderSteps(list){
       <button class="check" onclick="toggleStep(${i})">${ICON.check}</button>
       <div>
         <div class="num">Step ${i+1}</div>
-        <div class="tname">${s.t}</div>
-        <div class="meta"><span class="time">${SVG.clock} ${s.m}</span></div>
-        <div class="why2"><strong>Why:</strong> ${s.w}</div>
+        <div class="tname">${escapeHtml(s.t)}</div>
+        <div class="meta"><span class="time">${SVG.clock} ${escapeHtml(s.m)}</span></div>
+        <div class="why2"><strong>Why:</strong> ${escapeHtml(s.w)}</div>
         <div class="acts">
           <button class="mark" onclick="toggleStep(${i})">Mark complete</button>
           <button onclick="skipStep(${i})">Skip</button>
@@ -1681,8 +1718,8 @@ function buildCustomize(){
 }
 function applyCustomize(id,t,d,b,wrap){
   wrap.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel')); b.classList.add('sel');
-  if(id==='addprod'){ state.upgrades=true; }
-  if(id==='rmprod'||id==='own'||id==='budget'){ state.upgrades=false; }
+  if(id==='addprod'){ setUpgrades(true); }
+  if(id==='rmprod'||id==='own'||id==='budget'){ setUpgrades(false); }
   const baseSteps=(state.ai&&state.ai.steps.length)?state.ai.steps:STEPS;
   if(id==='fewer'||id==='faster'){
     renderSteps(baseSteps.slice(0,5));
