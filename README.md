@@ -28,3 +28,15 @@ Drop these files into the root of:
 ## Commit message suggestion
 
 > Site redesign: editorial restyle, Engagement Fit tool, external SteadiDay link, brand assets page
+
+## TidyMapper links
+
+Keep `tidymap.html` and `tidymaps/` when updating this site. These static
+pages forward old bookmarks to the corresponding page on
+[tidymapper.com](https://tidymapper.com/). The browser keeps query strings
+and anchors, including referral tags and shared plan links. With scripting
+disabled, the visitor goes to the equivalent page without the parameters.
+
+Run `python3 _tools/tidymapper_redirects.py --check` to verify all pages.
+To change the mapping, edit the script, run it without `--check` and commit
+the generated files. Pages serves them directly. No build change is needed.
